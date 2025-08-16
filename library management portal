@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Management Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// Initial data
+let currentUser = null;
+
+function loadLanding() {
+  document.getElementById('app').innerHTML = `
+    <div class="container text-center mt-5">
+      <h1>Welcome to Library Management Portal</h1>
+      <div class="mt-4">
+        <button class="btn btn-primary me-2" onclick="loadLogin()">Login</button>
+        <button class="btn btn-secondary" onclick="loadSignup()">Sign Up</button>
+      </div>
+    </div>
+  `;
+}
+
+function loadLogin() {
+  document.getElementById('app').innerHTML = `
+    <div class="container mt-5">
+      <h2>Login</h2>
+      <form onsubmit="event.preventDefault(); loginUser();">
+        <div class="mb-3">
+          <label>Email</label>
+          <input type="email" id="loginEmail" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label>Password</label>
+          <input type="password" id="loginPassword" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Login</button>
+      </form>
+    </div>
+  `;
+}
+
+function loadSignup() {
+  document.getElementById('app').innerHTML = `
+    <div class="container mt-5">
+      <h2>Sign Up</h2>
+      <form onsubmit="event.preventDefault(); signupUser();">
+        <div class="mb-3">
+          <label>Name</label>
+          <input type="text" id="signupName" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label>Email</label>
+          <input type="email" id="signupEmail" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label>Password</label>
+          <input type="password" id="signupPassword" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label>Role</label>
+          <select id="signupRole" class="form-select" required>
+            <option value="student">Student</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-success">Sign Up</button>
+      </form>
+    </div>
+  `;
+}
+
+function signupUser() {
+  const name = document.getElementById('signupName').value;
+  const email = document.getElementById('signupEmail').value;
+  const password = document.getElementById('signupPassword').value;
+  const role = document.getElementById('signupRole').value;
+  
+  const users = JSON.parse(localStorage.getItem('users') || '[]');
+  users.push({ name, email, password, role });
+  localStorage.setItem('users', JSON.stringify(users));
+  alert('User registered successfully!');
+  loadLogin();
+}
+
+function loginUser() {
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  const users = JSON.parse(localStorage.getItem('users') || '[]');
+  const user = users.find(u => u.email === email && u.password === password);
+  if (user) {
+    currentUser = user;
+    if (user.role === 'student') { loadStudentDashboard(); }
+    else { loadAdminDashboard(); }
+  } else {
+    alert('Invalid credentials');
+  }
+}
+
+function logout() {
+  currentUser = null;
+  loadLanding();
+}
+
+function loadStudentDashboard() {
+  document.getElementById('app').innerHTML = `
+    <nav class="navbar navbar-light bg-light">
+      <span class="navbar-brand mb-0 h1">Student Dashboard</span>
+      <button class="btn btn-outline-danger" onclick="logout()">Logout</button>
+    </nav>
+    <div class="container mt-4">
+      <h3>Welcome, ${currentUser.name}</h3>
+    </div>
+  `;
+}
+
+function loadAdminDashboard() {
+  document.getElementById('app').innerHTML = `
+    <nav class="navbar navbar-light bg-light">
+      <span class="navbar-brand mb-0 h1">Admin Dashboard</span>
+      <button class="btn btn-outline-danger" onclick="logout()">Logout</button>
+    </nav>
+    <div class="container mt-4">
+      <h3>Welcome, ${currentUser.name}</h3>
+    </div>
+  `;
+}
+
+loadLanding();
+</script>
+</body>
+</html>
